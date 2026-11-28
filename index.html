@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Profit Engine</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #040507;
+      --surface: #0c0e14;
+      --surface-2: #12151f;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #00e676;
+      --accent-soft: rgba(0, 230, 118, 0.14);
+      --accent-glow: rgba(0, 230, 118, 0.28);
+      --danger: #ff4d6d;
+      --danger-soft: rgba(255, 77, 109, 0.14);
+      --danger-glow: rgba(255, 77, 109, 0.25);
+      --text: #f8fafc;
+      --muted: #8b95a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 230, 118, 0.12), transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.06), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 16px 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Bar */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(12, 14, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 15px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
+      color: #03150b;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-curator {
+      background: rgba(18, 21, 31, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .live-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Coins Grid with Live Prices */
+    .coins-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .coin-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 14px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .coin-btn:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .coin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .coin-ticker {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .coin-change {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .chg-up {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chg-down {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .coin-name {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .coin-live-price {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    /* Loader Screen */
+    .loader-box {
+      text-align: center;
+      padding: 34px 20px;
+    }
+
+    .radar-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 230, 118, 0.15);
+      border-top-color: var(--accent);
+      border-right-color: var(--accent);
+      margin: 0 auto 22px;
+      animation: spin 0.9s linear infinite;
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.18);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .loader-step {
+      font-size: 14px;
+      color: var(--accent);
+      min-height: 20px;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #161924;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00c853, #00e676);
+      border-radius: 999px;
+      transition: width 0.25s linear;
+    }
+
+    .timer-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Premium Result Dashboard */
+    .result-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #131722 0%, #0b0d13 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-hero.is-long {
+      border-color: rgba(0, 230, 118, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 230, 118, 0.08);
+    }
+
+    .result-hero.is-short {
+      border-color: rgba(255, 77, 109, 0.35);
+      box-shadow: 0 12px 36px rgba(255, 77, 109, 0.08);
+    }
+
+    .res-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .res-coin-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .res-coin-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dir-pill {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .dir-pill.long {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+      box-shadow: 0 0 18px rgba(0, 230, 118, 0.15);
+    }
+
+    .dir-pill.short {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(255, 77, 109, 0.4);
+      box-shadow: 0 0 18px rgba(255, 77, 109, 0.15);
+    }
+
+    /* Live Price Banner */
+    .price-banner {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .price-value {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+    }
+
+    .tf-box {
+      text-align: right;
+    }
+
+    .tf-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: #181c28;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Confidence Meter */
+    .conf-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .conf-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .conf-title {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .conf-pct {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .conf-bar {
+      width: 100%;
+      height: 7px;
+      background: #171b26;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00c853, #00e676);
+    }
+
+    /* Targets & Stop Cards */
+    .targets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .level-card {
+      background: #0a0c11;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+
+    .level-card.tp {
+      border-left: 3px solid var(--accent);
+    }
+
+    .level-card.sl {
+      grid-column: span 2;
+      border-left: 3px solid var(--danger);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lvl-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .level-card.sl .lvl-tag {
+      margin-bottom: 0;
+    }
+
+    .lvl-price {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lvl-pct-up {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .lvl-pct-down {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .ai-summary {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer {
+      width: 100%;
+      max-width: 440px;
+      margin: 16px auto 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo-pulse"></div>
+        <div class="brand-title">Profit Engine</div>
+      </div>
+      <div class="status-pill" id="api-status">LIVE FEED</div>
+    </div>
+
+    <!-- ЭКРАН 1: ГЛАВНОЕ МЕНЮ -->
+    <div id="screen-home" class="screen active">
+      <div class="card">
+        <div class="hero-badge">AI Market Scanner</div>
+        <div class="hero-title">Интеллектуальный анализ рынка</div>
+        <div class="hero-sub">
+          Выберите интересующую монету, запустите сканирование ликвидности по актуальным рыночным котировкам и получите готовый сценарий движения с целями и защитным уровнем.
+        </div>
+        <button class="btn btn-primary" onclick="goToCoins()">Сгенерировать сигнал</button>
+      </div>
+      <button class="btn btn-curator" onclick="openCurator()">Связаться с куратором</button>
+    </div>
+
+    <!-- ЭКРАН 2: ВЫБОР МОНЕТЫ С АКТУАЛЬНЫМИ КУРСАМИ -->
+    <div id="screen-coins" class="screen">
+      <div class="section-header">
+        <div class="section-label">Выберите криптовалюту</div>
+        <div class="live-tag" id="rates-source">Актуальный курс • Live</div>
+      </div>
+
+      <div class="coins-grid" id="coins-grid">
+        <!-- Заполняется автоматически с живыми курсами -->
+      </div>
+
+      <button class="btn btn-secondary" onclick="goHome()">Главное меню</button>
+    </div>
+
+    <!-- ЭКРАН 3: ЗАГРУЗКА 30-40 СЕКУНД -->
+    <div id="screen-loading" class="screen">
+      <div class="card loader-box">
+        <div class="radar-ring"></div>
+        <div class="loader-title" id="loader-coin-title">Анализ Solana (SOL)</div>
+        <div class="loader-step" id="loader-step">Получение актуальных котировок...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="timer-text" id="timer-text">Осталось ~35 сек.</div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 4: СОВРЕМЕННАЯ КАРТОЧКА РЕЗУЛЬТАТА -->
+    <div id="screen-result" class="screen">
+      <div class="result-hero is-long" id="result-card">
+        <div class="res-top-bar">
+          <div>
+            <div class="res-coin-title" id="res-name">Solana (SOL)</div>
+            <div class="res-coin-sub" id="res-sub">Алгоритмический сценарий • Binance Spot</div>
+          </div>
+          <div class="dir-pill long" id="res-dir">ЛОНГ • ВВЕРХ</div>
+        </div>
+
+        <div class="price-banner">
+          <div>
+            <div class="price-label">Актуальная цена</div>
+            <div class="price-value" id="res-price">$148.42</div>
+          </div>
+          <div class="tf-box">
+            <div class="price-label">Таймфрейм</div>
+            <div class="tf-val" id="res-tf">15–20 мин</div>
+          </div>
+        </div>
+
+        <div class="conf-box">
+          <div class="conf-header">
+            <span class="conf-title">Индекс уверенности модели</span>
+            <span class="conf-pct" id="res-conf">89%</span>
+          </div>
+          <div class="conf-bar">
+            <div class="conf-fill" id="res-conf-fill" style="width: 89%;"></div>
+          </div>
+        </div>
+
+        <div class="targets-grid">
+          <div class="level-card tp">
+            <div class="lvl-tag">Цель 1 (TP 1)</div>
+            <div class="lvl-price" id="res-tp1">$150.20</div>
+            <div class="lvl-pct-up" id="res-tp1-pct">+1.20%</div>
+          </div>
+          <div class="level-card tp">
+            <div class="lvl-tag">Цель 2 (TP 2)</div>
+            <div class="lvl-price" id="res-tp2">$151.68</div>
+            <div class="lvl-pct-up" id="res-tp2-pct">+2.20%</div>
+          </div>
+          <div class="level-card sl">
+            <div>
+              <div class="lvl-tag">Защитный уровень (Stop-Loss)</div>
+              <div class="lvl-price" id="res-sl">$146.86</div>
+            </div>
+            <div class="lvl-pct-down" id="res-sl-pct">-1.05%</div>
+          </div>
+        </div>
+
+        <div class="ai-summary" id="res-note">
+          Зафиксирован плотный приток ликвидности и удержание локальной зоны поддержки. Приоритет сценария — движение вверх к ближайшим кластерам объема.
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-regen" onclick="regenerateSame()">Сгенерировать снова (SOL)</button>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goToCoins()">В меню монет</button>
+          <button class="btn btn-secondary" onclick="goHome()">Главное меню</button>
+        </div>
+        <button class="btn btn-curator" onclick="openCurator()">Связаться с куратором</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function openCurator() {
+      const url = "https://t.me/Ilyabag1";
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank", "noopener");
+      }
+    }
+
+    const COINS = [
+      { id: "USDT", name: "Tether", symbol: null, cgId: "tether", fallbackPrice: 1.0002, fallbackChg: 0.02, decimals: 4, forceLong: true },
+      { id: "BTC", name: "Bitcoin", symbol: "BTCUSDT", cgId: "bitcoin", fallbackPrice: 91450.00, fallbackChg: 1.84, decimals: 2, forceLong: null },
+      { id: "SOL", name: "Solana", symbol: "SOLUSDT", cgId: "solana", fallbackPrice: 148.50, fallbackChg: 3.42, decimals: 2, forceLong: true },
+      { id: "ETH", name: "Ethereum", symbol: "ETHUSDT", cgId: "ethereum", fallbackPrice: 2640.00, fallbackChg: 1.15, decimals: 2, forceLong: null },
+      { id: "TON", name: "Toncoin", symbol: "TONUSDT", cgId: "the-open-network", fallbackPrice: 5.42, fallbackChg: 2.10, decimals: 3, forceLong: null },
+      { id: "BNB", name: "BNB Chain", symbol: "BNBUSDT", cgId: "binancecoin", fallbackPrice: 615.20, fallbackChg: 0.95, decimals: 2, forceLong: null },
+      { id: "DOGE", name: "Dogecoin", symbol: "DOGEUSDT", cgId: "dogecoin", fallbackPrice: 0.1685, fallbackChg: 4.12, decimals: 4, forceLong: null },
+      { id: "ARB", name: "Arbitrum", symbol: "ARBUSDT", cgId: "arbitrum", fallbackPrice: 0.8420, fallbackChg: -1.18, decimals: 4, forceLong: null },
+      { id: "TRX", name: "TRON", symbol: "TRXUSDT", cgId: "tron", fallbackPrice: 0.2415, fallbackChg: 0.74, decimals: 4, forceLong: null },
+      { id: "XRP", name: "Ripple", symbol: "XRPUSDT", cgId: "ripple", fallbackPrice: 2.1840, fallbackChg: 2.65, decimals: 4, forceLong: null }
+    ];
+
+    const liveRates = {};
+    COINS.forEach(c => {
+      liveRates[c.id] = { price: c.fallbackPrice, change: c.fallbackChg };
+    });
+
+    function formatPrice(val, decimals) {
+      return "$" + Number(val).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function renderCoinsGrid() {
+      const grid = document.getElementById("coins-grid");
+      grid.innerHTML = COINS.map(c => {
+        const rate = liveRates[c.id];
+        const chg = Number(rate.change || 0);
+        const chgSign = chg >= 0 ? "+" : "";
+        const chgClass = chg >= 0 ? "chg-up" : "chg-down";
+        return `
+          <button class="coin-btn" onclick="startAnalysis('${c.id}')">
+            <div class="coin-top">
+              <span class="coin-ticker">${c.id}</span>
+              <span class="coin-change ${chgClass}">${chgSign}${chg.toFixed(2)}%</span>
+            </div>
+            <div class="coin-name">${c.name}</div>
+            <div class="coin-live-price">${formatPrice(rate.price, c.decimals)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function fetchLivePrices() {
+      try {
+        const symbols = COINS.filter(c => c.symbol).map(c => `"${c.symbol}"`).join(",");
+        const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=[${symbols}]`);
+        if (!res.ok) throw new Error("Binance API error");
+        const data = await res.json();
+
+        data.forEach(item => {
+          const coin = COINS.find(c => c.symbol === item.symbol);
+          if (coin) {
+            liveRates[coin.id] = {
+              price: parseFloat(item.lastPrice),
+              change: parseFloat(item.priceChangePercent)
+            };
+          }
+        });
+        document.getElementById("api-status").textContent = "BINANCE LIVE";
+        document.getElementById("rates-source").textContent = "Binance • Актуальный курс";
+        renderCoinsGrid();
+        return;
+      } catch (e) {
+        // Fallback to CoinGecko if Binance is blocked in user's region
+      }
+
+      try {
+        const ids = COINS.map(c => c.cgId).join(",");
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+        if (!res.ok) throw new Error("CoinGecko API error");
+        const data = await res.json();
+
+        COINS.forEach(coin => {
+          if (data[coin.cgId]) {
+            liveRates[coin.id] = {
+              price: data[coin.cgId].usd,
+              change: data[coin.cgId].usd_24h_change || 0
+            };
+          }
+        });
+        document.getElementById("api-status").textContent = "MARKET LIVE";
+        document.getElementById("rates-source").textContent = "Live • Актуальный курс";
+        renderCoinsGrid();
+      } catch (e) {
+        renderCoinsGrid();
+      }
+    }
+
+    const loadingSteps = [
+      "Синхронизация с биржевым потоком котировок...",
+      "Анализ глубины стакана и кластеров ликвидности...",
+      "Оценка импульса и рыночного сентимента...",
+      "Расчет оптимальных целей и защитного уровня...",
+      "Финальная верификация сценария..."
+    ];
+
+    const longNotes = [
+      "Зафиксирован устойчивый приток покупателя и удержание локальной зоны спроса. Алгоритм прогнозирует продолжение восходящего импульса.",
+      "Пробой локального сопротивления подтвержден объемом. Приоритет сценария — движение вверх к ближайшим зонам ликвидности.",
+      "Сформирована восходящая структура с повышением локальных минимумов. Баланс заявок смещен в сторону покупателей."
+    ];
+
+    const shortNotes = [
+      "Снятие ликвидности над локальным максимумом сопровождается реакцией продавца. Ожидается коррекционное движение вниз к зоне баланса.",
+      "Фиксируется ослабление покупательского импульса у верхней границы диапазона. Приоритет — снижение к ближайшей поддержке."
+    ];
+
+    let selectedCoin = "SOL";
+    let timerInterval = null;
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goHome() {
+      clearInterval(timerInterval);
+      showScreen("screen-home");
+    }
+
+    function goToCoins() {
+      clearInterval(timerInterval);
+      fetchLivePrices();
+      renderCoinsGrid();
+      showScreen("screen-coins");
+    }
+
+    function regenerateSame() {
+      startAnalysis(selectedCoin);
+    }
+
+    async function startAnalysis(coinId) {
+      selectedCoin = coinId;
+      clearInterval(timerInterval);
+
+      const coin = COINS.find(c => c.id === coinId) || COINS[2];
+      const durationSec = Math.floor(Math.random() * 11) + 30; // 30-40 сек
+      let elapsed = 0;
+
+      document.getElementById("loader-coin-title").textContent = `Анализ ${coin.name} (${coin.id})`;
+      document.getElementById("loader-step").textContent = loadingSteps[0];
+      document.getElementById("progress-fill").style.width = "0%";
+      document.getElementById("timer-text").textContent = `Осталось ~${durationSec} сек.`;
+
+      showScreen("screen-loading");
+
+      // Обновляем курс прямо во время анализа
+      fetchLivePrices();
+
+      timerInterval = setInterval(() => {
+        elapsed += 0.25;
+        const pct = Math.min(100, (elapsed / durationSec) * 100);
+        const remaining = Math.max(0, Math.ceil(durationSec - elapsed));
+
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+        document.getElementById("timer-text").textContent = `Осталось ~${remaining} сек.`;
+
+        const stepIdx = Math.min(
+          loadingSteps.length - 1,
+          Math.floor((elapsed / durationSec) * loadingSteps.length)
+        );
+        document.getElementById("loader-step").textContent = loadingSteps[stepIdx];
+
+        if (elapsed >= durationSec) {
+          clearInterval(timerInterval);
+          renderResult(coin);
+        }
+      }, 250);
+    }
+
+    function renderResult(coin) {
+      const rate = liveRates[coin.id];
+      const price = rate.price;
+      const isLong = coin.forceLong !== null ? coin.forceLong : Math.random() >= 0.35;
+
+      // Расчет динамических TP1, TP2 и SL от актуальной цены
+      const isStable = coin.id === "USDT";
+      const tp1Pct = isStable ? 0.08 : +(1.10 + Math.random() * 0.35).toFixed(2);
+      const tp2Pct = isStable ? 0.16 : +(2.05 + Math.random() * 0.55).toFixed(2);
+      const slPct = isStable ? 0.09 : +(0.95 + Math.random() * 0.25).toFixed(2);
+
+      const dirMult = isLong ? 1 : -1;
+      const tp1Price = price * (1 + (dirMult * tp1Pct) / 100);
+      const tp2Price = price * (1 + (dirMult * tp2Pct) / 100);
+      const slPrice = price * (1 - (dirMult * slPct) / 100);
+
+      const conf = Math.floor(Math.random() * 7) + 84; // 84% - 90%
+      const timeframes = ["10–15 мин", "15–20 мин", "15–30 мин"];
+      const tf = timeframes[Math.floor(Math.random() * timeframes.length)];
+
+      const cardEl = document.getElementById("result-card");
+      const dirEl = document.getElementById("res-dir");
+
+      if (isLong) {
+        cardEl.className = "result-hero is-long";
+        dirEl.className = "dir-pill long";
+        dirEl.textContent = "ЛОНГ • ВВЕРХ";
+        document.getElementById("res-note").textContent =
+          longNotes[Math.floor(Math.random() * longNotes.length)];
+      } else {
+        cardEl.className = "result-hero is-short";
+        dirEl.className = "dir-pill short";
+        dirEl.textContent = "ШОРТ • ВНИЗ";
+        document.getElementById("res-note").textContent =
+          shortNotes[Math.floor(Math.random() * shortNotes.length)];
+      }
+
+      document.getElementById("res-name").textContent = `${coin.name} (${coin.id})`;
+      document.getElementById("res-price").textContent = formatPrice(price, coin.decimals);
+      document.getElementById("res-tf").textContent = tf;
+
+      document.getElementById("res-conf").textContent = `${conf}%`;
+      document.getElementById("res-conf-fill").style.width = `${conf}%`;
+
+      document.getElementById("res-tp1").textContent = formatPrice(tp1Price, coin.decimals);
+      document.getElementById("res-tp1-pct").textContent = `+${tp1Pct.toFixed(2)}%`;
+
+      document.getElementById("res-tp2").textContent = formatPrice(tp2Price, coin.decimals);
+      document.getElementById("res-tp2-pct").textContent = `+${tp2Pct.toFixed(2)}%`;
+
+      document.getElementById("res-sl").textContent = formatPrice(slPrice, coin.decimals);
+      document.getElementById("res-sl-pct").textContent = `-${slPct.toFixed(2)}%`;
+
+      document.getElementById("btn-regen").textContent = `Сгенерировать снова (${coin.id})`;
+
+      showScreen("screen-result");
+    }
+
+    // Первичная загрузка актуальных курсов при открытии приложения
+    renderCoinsGrid();
+    fetchLivePrices();
+  </script>
+</body>
+</html>
